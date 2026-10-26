@@ -3,7 +3,6 @@
 
 #pragma clang diagnostic ignored "-Wobjc-root-class"
 #pragma clang diagnostic ignored "-Wobjc-property-implementation"
-#pragma clang diagnostic ignored "-Wreceiver-expr"
 
 //
 // Test [self msg] dispatch in + methods and self->_field access

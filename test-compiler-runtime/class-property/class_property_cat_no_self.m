@@ -3,7 +3,6 @@
 
 #pragma clang diagnostic ignored "-Wobjc-root-class"
 #pragma clang diagnostic ignored "-Wobjc-property-implementation"
-#pragma clang diagnostic ignored "-Wreceiver-expr"
 
 //
 // Test: [self msg] works in a category that does NOT declare class properties.

@@ -3,7 +3,6 @@
 
 #pragma clang diagnostic ignored "-Wobjc-root-class"
 #pragma clang diagnostic ignored "-Wobjc-property-implementation"
-#pragma clang diagnostic ignored "-Wreceiver-expr"
 
 //
 // Test multiple class properties and accessor access from instance methods
