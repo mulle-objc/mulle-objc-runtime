@@ -1477,6 +1477,22 @@ static void   mulle_objc_loadhashedstringlist_enqueue_nofail( struct _mulle_objc
 static void   call_load( struct _mulle_objc_metaclass *meta,
                          mulle_objc_methodid_t sel,
                          mulle_objc_implementation_t imp,
+                         struct _mulle_objc_universe *universe);
+
+static void   call_load_walker( struct _mulle_objc_object *obj,
+                                mulle_objc_methodid_t methodid,
+                                mulle_objc_implementation_t imp,
+                                void *userinfo)
+{
+   call_load( (struct _mulle_objc_metaclass *) obj,
+              methodid,
+              imp,
+              (struct _mulle_objc_universe *) userinfo);
+}
+
+static void   call_load( struct _mulle_objc_metaclass *meta,
+                         mulle_objc_methodid_t sel,
+                         mulle_objc_implementation_t imp,
                          struct _mulle_objc_universe *universe)
 {
    struct _mulle_objc_infraclass   *infra;
@@ -1919,7 +1935,7 @@ static void   _mulle_objc_loadinfo_enqueue_nofail( void *_info)
       if( universe->debug.trace.loadinfo)
          mulle_objc_universe_trace( universe,  "performing +load calls...");
 
-      mulle_objc_callqueue_walk( &loads, (mulle_objc_callqueue_t *) call_load, universe);
+      mulle_objc_callqueue_walk( &loads, call_load_walker, universe);
       mulle_objc_callqueue_done( &loads);
    }
 

@@ -1,6 +1,8 @@
 <!-- Keywords: runtime, messaging, universe, loadinfo, MetaABI, signature, retain -->
 # mulle-objc-runtime
 
+C against the runtime: messaging, universe, signatures, and MetaABI.
+
 Use this topic when writing C code that directly uses the mulle-objc runtime
 APIs — messaging, class/universe lifecycle, method signature parsing, or the
 MetaABI calling convention — without the MulleObjC Foundation layer.

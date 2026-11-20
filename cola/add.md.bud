@@ -1,6 +1,6 @@
 ## A runtime only project
 
-It's extrememly rare to you use the runtime without
+It's extremely rare to you use the runtime without
 [MulleObjC](https://github.com/mulle-objc/MulleObjC),
 but if you want to, you do:
 
@@ -10,6 +10,7 @@ cd my-project
 mulle-sde dep add github:mulle-objc/mulle-objc-runtime
 mulle-sde dep add github:mulle-objc/mulle-objc-debug
 mulle-sde dep add --startup github:mulle-objc/mulle-objc-runtime-startup
+# for building with mulle-clang instead of the system compiler
 mulle-sde dep add github:mulle-cc/mulle-objc-cc
 mulle-sde mark mulle-objc-cc no-bequeath
 mulle-sde mark mulle-objc-cc no-link
