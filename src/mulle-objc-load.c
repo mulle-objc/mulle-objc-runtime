@@ -651,20 +651,29 @@ static void
 }
 
 
-static void   _mulle_objc_loadclass_sort_lists( struct _mulle_objc_loadclass *lcls)
+static void   _mulle_objc_loadclass_sort_lists( struct _mulle_objc_loadclass *lcls,
+                                                int need_sort,
+                                                int sort_properties)
 {
-   mulle_qsort_r( lcls->mixinids,
-                  _mulle_objc_uniqueid_arraycount( lcls->mixinids),
-                  sizeof( mulle_objc_protocolid_t),
-                  _mulle_objc_uniqueid_compare_r,
-                  NULL);
-   mulle_objc_ivarlist_sort( lcls->instancevariables);
-   mulle_objc_ivarlist_sort( lcls->classvariables);
-   mulle_objc_methodlist_sort( lcls->base.instancemethods);
-   mulle_objc_methodlist_sort( lcls->base.classmethods);
-   mulle_objc_propertylist_sort( lcls->base.properties);
-   mulle_objc_propertylist_sort( lcls->base.classproperties);
-   mulle_objc_protocollist_sort( lcls->base.protocols);
+   if( need_sort)
+   {
+      mulle_qsort_r( lcls->mixinids,
+                     _mulle_objc_uniqueid_arraycount( lcls->mixinids),
+                     sizeof( mulle_objc_protocolid_t),
+                     _mulle_objc_uniqueid_compare_r,
+                     NULL);
+      mulle_objc_ivarlist_sort( lcls->instancevariables);
+      mulle_objc_ivarlist_sort( lcls->classvariables);
+      mulle_objc_methodlist_sort( lcls->base.instancemethods);
+      mulle_objc_methodlist_sort( lcls->base.classmethods);
+      mulle_objc_protocollist_sort( lcls->base.protocols);
+   }
+
+   if( sort_properties)
+   {
+      mulle_objc_propertylist_sort( lcls->base.properties);
+      mulle_objc_propertylist_sort( lcls->base.classproperties);
+   }
 }
 
 
@@ -761,12 +770,19 @@ static void
 
 
 
-static void   _mulle_objc_loadmixin_sort_lists( struct _mulle_objc_loadmixin *lcls)
+static void   _mulle_objc_loadmixin_sort_lists( struct _mulle_objc_loadmixin *lcls,
+                                                int need_sort,
+                                                int sort_properties)
 {
-   mulle_objc_methodlist_sort( lcls->base.instancemethods);
-   mulle_objc_methodlist_sort( lcls->base.classmethods);
-   mulle_objc_propertylist_sort( lcls->base.properties);
-   mulle_objc_protocollist_sort( lcls->base.protocols);
+   if( need_sort)
+   {
+      mulle_objc_methodlist_sort( lcls->base.instancemethods);
+      mulle_objc_methodlist_sort( lcls->base.classmethods);
+      mulle_objc_protocollist_sort( lcls->base.protocols);
+   }
+
+   if( sort_properties)
+      mulle_objc_propertylist_sort( lcls->base.properties);
 }
 
 
@@ -775,6 +791,7 @@ static void   _mulle_objc_loadmixin_sort_lists( struct _mulle_objc_loadmixin *lc
 
 static void   mulle_objc_loadclasslist_enqueue_nofail( struct _mulle_objc_loadclasslist *list,
                                                        int need_sort,
+                                                       int sort_properties,
                                                        struct _mulle_objc_callqueue *loads,
                                                        struct _mulle_objc_universe *universe)
 {
@@ -788,8 +805,8 @@ static void   mulle_objc_loadclasslist_enqueue_nofail( struct _mulle_objc_loadcl
    sentinel = &p_class[ list->n_loadclasses];
    while( p_class < sentinel)
    {
-      if( need_sort)
-         _mulle_objc_loadclass_sort_lists( *p_class);
+      if( need_sort || sort_properties)
+         _mulle_objc_loadclass_sort_lists( *p_class, need_sort, sort_properties);
 
       mulle_objc_loadclass_enqueue_nofail( *p_class, loads, universe);
       p_class++;
@@ -800,9 +817,10 @@ static void   mulle_objc_loadclasslist_enqueue_nofail( struct _mulle_objc_loadcl
 #pragma mark - mixinlists
 
 static void   mulle_objc_loadmixinlist_enqueue_nofail( struct _mulle_objc_loadmixinlist *list,
-                                                               int need_sort,
-                                                               struct _mulle_objc_callqueue *loads,
-                                                               struct _mulle_objc_universe *universe)
+                                                       int need_sort,
+                                                       int sort_properties,
+                                                       struct _mulle_objc_callqueue *loads,
+                                                       struct _mulle_objc_universe *universe)
 {
    struct _mulle_objc_loadmixin   **p_class;
    struct _mulle_objc_loadmixin   **sentinel;
@@ -814,8 +832,8 @@ static void   mulle_objc_loadmixinlist_enqueue_nofail( struct _mulle_objc_loadmi
    sentinel = &p_class[ list->n_loadmixins];
    while( p_class < sentinel)
    {
-      if( need_sort)
-         _mulle_objc_loadmixin_sort_lists( *p_class);
+      if( need_sort || sort_properties)
+         _mulle_objc_loadmixin_sort_lists( *p_class, need_sort, sort_properties);
 
       mulle_objc_loadmixin_enqueue_nofail( *p_class, loads, universe);
       p_class++;
@@ -1240,24 +1258,34 @@ static void
 
 # pragma mark - categorylists
 
-static void   _mulle_objc_loadcategory_sort_lists( struct _mulle_objc_loadcategory *lcat)
+static void   _mulle_objc_loadcategory_sort_lists( struct _mulle_objc_loadcategory *lcat,
+                                                   int need_sort,
+                                                   int sort_properties)
 {
-   mulle_qsort_r( lcat->mixinids,
-                  _mulle_objc_uniqueid_arraycount( lcat->mixinids),
-                  sizeof( mulle_objc_protocolid_t),
-                  _mulle_objc_uniqueid_compare_r,
-                  NULL);
+   if( need_sort)
+   {
+      mulle_qsort_r( lcat->mixinids,
+                     _mulle_objc_uniqueid_arraycount( lcat->mixinids),
+                     sizeof( mulle_objc_protocolid_t),
+                     _mulle_objc_uniqueid_compare_r,
+                     NULL);
 
-   mulle_objc_methodlist_sort( lcat->instancemethods);
-   mulle_objc_methodlist_sort( lcat->classmethods);
-   mulle_objc_propertylist_sort( lcat->properties);
-   mulle_objc_propertylist_sort( lcat->classproperties);
-   mulle_objc_protocollist_sort( lcat->protocols);
+      mulle_objc_methodlist_sort( lcat->instancemethods);
+      mulle_objc_methodlist_sort( lcat->classmethods);
+      mulle_objc_protocollist_sort( lcat->protocols);
+   }
+
+   if( sort_properties)
+   {
+      mulle_objc_propertylist_sort( lcat->properties);
+      mulle_objc_propertylist_sort( lcat->classproperties);
+   }
 }
 
 
 static void   mulle_objc_loadcategorylist_enqueue_nofail( struct _mulle_objc_loadcategorylist *list,
                                                           int need_sort,
+                                                          int sort_properties,
                                                           struct _mulle_objc_callqueue *loads,
                                                           struct _mulle_objc_universe *universe)
 {
@@ -1271,8 +1299,8 @@ static void   mulle_objc_loadcategorylist_enqueue_nofail( struct _mulle_objc_loa
    sentinel   = &p_category[ list->n_loadcategories];
    while( p_category < sentinel)
    {
-      if( need_sort)
-         _mulle_objc_loadcategory_sort_lists( *p_category);
+      if( need_sort || sort_properties)
+         _mulle_objc_loadcategory_sort_lists( *p_category, need_sort, sort_properties);
 
       mulle_objc_loadcategory_enqueue_nofail( *p_category, loads, universe);
       p_category++;
@@ -1753,6 +1781,7 @@ static void   _mulle_objc_loadinfo_enqueue_nofail( void *_info)
    struct _mulle_objc_loadinfo             *info = _info;
    struct _mulle_objc_universe             *universe;
    int                                     need_sort;
+   int                                     sort_properties;
    static struct _mulle_objc_loaduniverse  empty;
    struct _mulle_objc_loaduniverse         *loaduniverse;
    int                                     trace;
@@ -1862,7 +1891,8 @@ static void   _mulle_objc_loadinfo_enqueue_nofail( void *_info)
    }
 
    // pass universe thru...
-   need_sort = info->version.bits & _mulle_objc_loadinfo_unsorted;
+   need_sort       = info->version.bits & _mulle_objc_loadinfo_unsorted;
+   sort_properties = ! (info->version.bits & _mulle_objc_loadinfo_propertylist_sorted);
 
    mulle_objc_loadhashedstringlist_enqueue_nofail( info->loadhashedstringlist,
                                                    universe,
@@ -1915,20 +1945,23 @@ static void   _mulle_objc_loadinfo_enqueue_nofail( void *_info)
 
       mulle_objc_loadclasslist_enqueue_nofail( info->loadclasslist,
                                                need_sort,
+                                               sort_properties,
                                                &loads,
                                                universe);
       if( universe->debug.trace.loadinfo)
          mulle_objc_universe_trace( universe,  "loading mixins...");
 
       mulle_objc_loadmixinlist_enqueue_nofail( info->loadmixinlist,
-                                                       need_sort,
-                                                       &loads,
-                                                       universe);
+                                               need_sort,
+                                               sort_properties,
+                                               &loads,
+                                               universe);
       if( universe->debug.trace.loadinfo)
          mulle_objc_universe_trace( universe,  "loading categories...");
 
       mulle_objc_loadcategorylist_enqueue_nofail( info->loadcategorylist,
                                                   need_sort,
+                                                  sort_properties,
                                                   &loads,
                                                   universe);
 

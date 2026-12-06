@@ -22,7 +22,7 @@
          user="mulle-core";
       },
       {
-         description="🛸 mulle-core-all-load does something";
+         description="🌋 Almagamated library of mulle-atexit + friends";
          domain="github";
          name="mulle-core-all-load";
          repo="mulle-core-all-load";

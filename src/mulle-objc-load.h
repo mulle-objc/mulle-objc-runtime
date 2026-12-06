@@ -288,8 +288,8 @@ enum _mulle_objc_loadinfobits
    _mulle_objc_loadinfo_nofastcalls         = 0x8,
    _mulle_objc_loadinfo_threadaffineobjects = 0x10,
    _mulle_objc_loadinfo_utf8_strings        = 0x20,
-
-   // 0x20, 0x40, 0x80 still unused
+   _mulle_objc_loadinfo_propertylist_sorted = 0x40,
+   // 0x80 still unused
 
    // 4 bits opti level
    _mulle_objc_loadinfo_optlevel_0          = (0 << 8),  // actual values...

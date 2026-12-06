@@ -66,6 +66,12 @@ static void  dump_bits( unsigned int bits, FILE *fp)
       delim = " ";
    }
 
+   if( bits & _mulle_objc_loadinfo_propertylist_sorted)
+   {
+      mulle_fprintf( fp, "%spropsorted", delim);
+      delim = " ";
+   }
+
    if( bits & _mulle_objc_loadinfo_aaomode)
    {
       mulle_fprintf( fp, "%s.aam", delim);

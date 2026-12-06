@@ -166,7 +166,7 @@ static inline struct _mulle_objc_universe  *
    universe = mulle_concurrent_hashtable_lookup(
       _mulle_objc_global_get_universe_table(),
       _mulle_objc_global_get_universe_hash( universeid));
-   assert( ! universe || ! _mulle_objc_universe_is_uninitialized( universe) \
+   assert( ( ! universe || ! _mulle_objc_universe_is_uninitialized( universe))
                && "universe not initialized yet");
    return( universe);
 }

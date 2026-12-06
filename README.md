@@ -151,12 +151,12 @@ If something is unclear, feel free to contact the author.
 |   Requirement         | Release Version  | Description
 |-----------------------|------------------|---------------
 | [mulle-core](https://github.com/mulle-core/mulle-core) | ![Mulle kybernetiK tag](https://img.shields.io/github/tag/mulle-core/mulle-core.svg) [![Build Status](https://github.com/mulle-core/mulle-core/workflows/CI/badge.svg?branch=release)](https://github.com/mulle-core/mulle-core/actions/workflows/mulle-sde-ci.yml) | 🌋 Amalgamated library of mulle-core + mulle-concurrent + mulle-c
-| [mulle-core-all-load](https://github.com/mulle-core/mulle-core-all-load) | ![Mulle kybernetiK tag](https://img.shields.io/github/tag/mulle-core/mulle-core-all-load.svg) [![Build Status](https://github.com/mulle-core/mulle-core-all-load/workflows/CI/badge.svg?branch=release)](https://github.com/mulle-core/mulle-core-all-load/actions/workflows/mulle-sde-ci.yml) | 🛸 mulle-core-all-load does something
+| [mulle-core-all-load](https://github.com/mulle-core/mulle-core-all-load) | ![Mulle kybernetiK tag](https://img.shields.io/github/tag/mulle-core/mulle-core-all-load.svg) [![Build Status](https://github.com/mulle-core/mulle-core-all-load/workflows/CI/badge.svg?branch=release)](https://github.com/mulle-core/mulle-core-all-load/actions/workflows/mulle-sde-ci.yml) | 🌋 Almagamated library of mulle-atexit + friends
 
 
 ## A runtime only project
 
-It's extrememly rare to you use the runtime without
+It's extremely rare to you use the runtime without
 [MulleObjC](https://github.com/mulle-objc/MulleObjC),
 but if you want to, you do:
 
@@ -166,6 +166,7 @@ cd my-project
 mulle-sde dep add github:mulle-objc/mulle-objc-runtime
 mulle-sde dep add github:mulle-objc/mulle-objc-debug
 mulle-sde dep add --startup github:mulle-objc/mulle-objc-runtime-startup
+# for building with mulle-clang instead of the system compiler
 mulle-sde dep add github:mulle-cc/mulle-objc-cc
 mulle-sde mark mulle-objc-cc no-bequeath
 mulle-sde mark mulle-objc-cc no-link
@@ -175,14 +176,14 @@ mulle-sde mark mulle-objc-cc no-header
 
 ## Install
 
-Use [mulle-sde](//github.com/mulle-sde) to build and install mulle-objc-runtime and all dependencies:
+Use [mulle-sde](https://mulle-sde.github.io/) to build and install mulle-objc-runtime and all dependencies:
 
 ``` sh
 mulle-sde install --prefix /usr/local \
    https://github.com/mulle-objc/mulle-objc-runtime/archive/latest.tar.gz
 ```
 
-### Legacy Installation
+### Manual Installation
 
 
 #### Requirements
@@ -192,7 +193,7 @@ Install all requirements
 | Requirements                                 | Description
 |----------------------------------------------|-----------------------
 | [mulle-core](https://github.com/mulle-core/mulle-core)             | 🌋 Amalgamated library of mulle-core + mulle-concurrent + mulle-c
-| [mulle-core-all-load](https://github.com/mulle-core/mulle-core-all-load)             | 🛸 mulle-core-all-load does something
+| [mulle-core-all-load](https://github.com/mulle-core/mulle-core-all-load)             | 🌋 Almagamated library of mulle-atexit + friends
 
 #### Download & Install
 
