@@ -134,7 +134,7 @@
 
 - `struct _mulle_objc_loadinfo`:
   - Top-level load container: `version`, `loaduniverse`, `loadclasslist`, `loadmixinlist` (v21+), `loadcategorylist`, `loadsuperlist`, `loadstringlist`, `loadhashedstringlist`, `origin`.
-  - `version.bits` flags include `_mulle_objc_loadinfo_utf8_strings` (0x20, v21+) and runtime feature flags.
+  - `version.bits` flags include `_mulle_objc_loadinfo_utf8_strings` (0x20, v21+), `_mulle_objc_loadinfo_propertylist_sorted` (0x40) — marks the loadinfo's property lists as already sorted, so the loader skips re-sorting them (property sorting is now independent of `_mulle_objc_loadinfo_unsorted`, which still governs method/ivar/protocol sorting) — and runtime feature flags.
   - `mulle_objc_loadinfo_enqueue_nofail(info)` — enqueue and install into runtime; structures must reside in permanent memory until universe destructed.
     - v0.30+: class/category wait queues are lock-free `mulle_concurrent_hashtable`s (positive mode), so waiting threads may be removed/requeued concurrently. Because positive mode reserves the top `intptr_t` bit and class ids are 32-bit, two ids can alias on ILP32; the loader rechecks the full class id before completing a waiter, making a rare alias a spurious wakeup rather than a wrong load. Normalize keys with:
     - `intptr_t  _mulle_objc_classid_to_waitqueue_hash( mulle_objc_classid_t classid)` — mask classid to `INTPTR_MAX` (ILP32), remap 0 → `INTPTR_MAX`.
@@ -717,8 +717,8 @@ int   call_getCount( void *obj)
 
 ## 7. Dependencies
 
-- mulle-core (mulle-core amalgamation: mulle-c11, mulle-allocator, mulle-concurrent, mulle-thread, mulle-vararg); v0.30.1 runtime version check requires `[0.10.0, 0.11.0)`
-- mulle-core-all-load; v0.30.1 runtime version check requires `[0.9.0, 0.10.0)`
+- mulle-core (mulle-core amalgamation: mulle-c11, mulle-allocator, mulle-concurrent, mulle-thread, mulle-vararg); v0.30.1 runtime version check requires `[0.11.0, 0.12.0)`
+- mulle-core-all-load; v0.30.1 runtime version check requires `[0.10.0, 0.11.0)`
 
 ## 8. Shortcut
 

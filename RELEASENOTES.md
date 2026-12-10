@@ -1,43 +1,22 @@
 ### 0.30.1
 
 
+* runtime now requires mulle-core `[0.11.0, 0.12.0)` and mulle-core-all-load `[0.10.0, 0.11.0)`
+* API TOC documents ``_mulle_objc_loadinfo_propertylist_sorted`` (0x40), which lets the loader skip re-sorting property lists that are already sorted, independently of ``_mulle_objc_loadinfo_unsorted``
+
+
+feature: add independent property list sorting control to the loader
+
+* new ``_mulle_objc_loadinfo_propertylist_sorted`` loadinfo bit lets a
+  compilation mark its property lists as already sorted
+* the loader now sorts property lists separately from methods, ivars and
+  protocols, so pre-sorted properties are no longer re-sorted at load time
+* loadinfo bit dumps now report the `propsorted` flag
 
 
 
-
-
-
-
-
-
-
-
-feature: add `copy` support for C string properties
-
-* new ``_mulle_objc_property_cstring`` property bit (0x200000) marking a `copy` of a C string (`char *`)
-* new compiler helper ``mulle_objc_object_set_property_cstring`` that duplicates the incoming string with an allocator and frees the previous value with the same allocator
-* atomic C string properties use the universe allocator (abafree-ready); non-atomic ones use the instance's allocator
-* added test-compiler/property/copy-cstring.m exercising the new behaviour
-
-
-
-* Document second-pass ``@method_implementation`` alias resolution so targets from adopted mixins or superclasses are found
-* Document relaxed increment / `acq_rel` decrement retain-count atomics
-* Note ``_mulle_objc_universe_get_foundationallocator`` may be NULL (no longer ``MULLE_C_NONNULL_RETURN`)`
-* Update version to 0.30.1 and dependency ranges (mulle-core `[0.10.0, 0.11.0)`, mulle-core-all-load `[0.9.0, 0.10.0)`)
-
-* change version to 0.31
-
-
-
-feature: add Windows UTF-8 executable manifest support and optimize retaincount atomics
-
-* Add `EXE_UTF8_MANIFEST` option to embed a UTF-8 activeCodePage application manifest into executables, so argv and environment arrive as UTF-8 on Windows 10 1903+
-* Point the library/executable link target at the compile target during the compile-only phase, preventing unguarded ``target_link_options()`` calls from failing
-* Use relaxed atomic increment for retain count claims and document the `acq_rel` requirement for decrement
-* Correct comment referencing the mulle-objc-list project
-
-* split tools off into mulle-objc-tools
+* fix the +load call queue walker to use a properly typed callback, avoiding undefined behavior when classes perform +load
+* add a public include.h header exposing the `MULLE_OBJC_RUNTIME_GLOBAL` export macros to C consumers
 
 ## 0.30.0
 

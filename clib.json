@@ -9,6 +9,7 @@
       "asset/dox/api/toc/index.md",
       "src/generic/include-private.h",
       "src/generic/include.h",
+      "src/include.h",
       "src/minimal.h",
       "src/mulle-metaabi-call.h",
       "src/mulle-metaabi.h",
