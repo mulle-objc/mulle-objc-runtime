@@ -426,6 +426,13 @@ void
       struct _mulle_objc_infraclass *infra,
       struct _mulle_objc_universe *universe);
 
+MULLE_OBJC_RUNTIME_GLOBAL
+void
+   _mulle_objc_infraclass_update_standardimpmask(
+      struct _mulle_objc_infraclass *infra,
+      struct _mulle_objc_foundation *foundation,
+      uint16_t familybits);
+
 
 //
 // version is kept in the infraclass

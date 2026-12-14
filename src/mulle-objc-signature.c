@@ -332,6 +332,10 @@ static char  *
       {
          if( c != '=')
             continue;
+         // an opaque struct is encoded as `{name=}`: no members follow, so
+         // do not try to parse the closing brace as a member type
+         if( *type == _C_STRUCT_E)
+            continue;
          if( info)
          {
             info->name              = memoType;
@@ -431,6 +435,9 @@ static char  *
             continue;
 
          // start of members!
+         // an opaque union is encoded as `(name=)`: no members follow
+         if( *type == _C_UNION_E)
+            continue;
          if( info)
          {
             info->name              = memoType;

@@ -1133,35 +1133,16 @@ int    mulle_objc_infraclass_trylock_classproperty( struct _mulle_objc_infraclas
 # pragma mark - standardimpmask
 
 //
-// Called before cache invalidation. Recomputes the mask using cacheless
-// lookups and atomic-ANDs the result (bits can only go 1→0, never 0→1).
+// Compute which of the requested method families still have the standard
+// IMP. Returns a bitmask: bit N set means family N uses the standard
+// implementation. Uses cacheless lookup (_nofill) so it can be called
+// during cache invalidation.
 //
-void
-   _mulle_objc_infraclass_invalidate_standardimpmask(
+static uint16_t
+   _mulle_objc_infraclass_compute_standardimpmask_bits(
       struct _mulle_objc_infraclass *infra,
-      struct _mulle_objc_universe *universe)
-{
-   struct _mulle_objc_foundation   *foundation;
-   uint16_t                        new_bits;
-
-   foundation = _mulle_objc_universe_get_foundation( universe);
-   if( ! foundation || ! foundation->standardimps[ 1])
-      return;
-
-   new_bits = _mulle_objc_infraclass_compute_standardimpmask( infra, foundation);
-   _mulle_objc_infraclass_and_standardimpmask( infra, new_bits);
-}
-
-
-//
-// Compute which method families still have the standard IMP.
-// Returns a bitmask: bit N set means family N uses the standard implementation.
-// Uses cacheless lookup (_nofill) so it can be called during cache invalidation.
-//
-uint16_t
-   _mulle_objc_infraclass_compute_standardimpmask(
-      struct _mulle_objc_infraclass *infra,
-      struct _mulle_objc_foundation *foundation)
+      struct _mulle_objc_foundation *foundation,
+      uint16_t familybits)
 {
    struct _mulle_objc_class        *cls;
    struct _mulle_objc_metaclass    *metaclass;
@@ -1180,6 +1161,9 @@ uint16_t
 
    for( i = 1; i < 16; i++)
    {
+      if( ! (familybits & (1 << i)))
+         continue;
+
       if( ! foundation->standardimps[ i])
          continue;
 
@@ -1197,4 +1181,56 @@ uint16_t
    }
 
    return( bits);
+}
+
+
+uint16_t
+   _mulle_objc_infraclass_compute_standardimpmask(
+      struct _mulle_objc_infraclass *infra,
+      struct _mulle_objc_foundation *foundation)
+{
+   return( _mulle_objc_infraclass_compute_standardimpmask_bits( infra,
+                                                                foundation,
+                                                                (uint16_t) ~0));
+}
+
+
+//
+// Recompute only the families in familybits and AND them into the mask.
+// Bits outside familybits are left untouched (they can not have changed).
+//
+void
+   _mulle_objc_infraclass_update_standardimpmask(
+      struct _mulle_objc_infraclass *infra,
+      struct _mulle_objc_foundation *foundation,
+      uint16_t familybits)
+{
+   uint16_t   new_bits;
+
+   new_bits = _mulle_objc_infraclass_compute_standardimpmask_bits( infra,
+                                                                   foundation,
+                                                                   familybits);
+   _mulle_objc_infraclass_and_standardimpmask( infra,
+                                               new_bits | (uint16_t) ~familybits);
+}
+
+
+//
+// Called before cache invalidation. Recomputes the mask using cacheless
+// lookups and atomic-ANDs the result (bits can only go 1→0, never 0→1).
+//
+void
+   _mulle_objc_infraclass_invalidate_standardimpmask(
+      struct _mulle_objc_infraclass *infra,
+      struct _mulle_objc_universe *universe)
+{
+   struct _mulle_objc_foundation   *foundation;
+   uint16_t                        new_bits;
+
+   foundation = _mulle_objc_universe_get_foundation( universe);
+   if( ! foundation || ! foundation->standardimps[ 1])
+      return;
+
+   new_bits = _mulle_objc_infraclass_compute_standardimpmask( infra, foundation);
+   _mulle_objc_infraclass_and_standardimpmask( infra, new_bits);
 }

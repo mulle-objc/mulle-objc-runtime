@@ -311,11 +311,17 @@ void  _mulle_objc_class_invalidate_caches_default( struct _mulle_objc_class *cls
 {
    struct _mulle_objc_infraclass   *infra;
 
-   // Update standardimpmask before cache rebuild. Works for both infra
-   // and meta calls — we always reach the infra via cls->infraclass.
-   infra = _mulle_objc_class_get_infraclass( cls);
-   if( infra)
-      _mulle_objc_infraclass_invalidate_standardimpmask( infra, cls->universe);
+   //
+   // With a methodlist, mulle_objc_class_didadd_methodlist already updated
+   // the mask for just the affected class family (and its subclasses).
+   // Without one, do a wholesale recompute.
+   //
+   if( ! list)
+   {
+      infra = _mulle_objc_class_get_infraclass( cls);
+      if( infra)
+         _mulle_objc_infraclass_invalidate_standardimpmask( infra, cls->universe);
+   }
 
    _mulle_objc_class_invalidate_kvccache( cls);
    _mulle_objc_class_invalidate_impcache( cls, list);
@@ -325,13 +331,65 @@ void  _mulle_objc_class_invalidate_caches_default( struct _mulle_objc_class *cls
 #pragma mark - methods
 
 
+//
+// The methodlist that is being added, plus the families whose standard
+// selector it contains and the class they were added to. target == NULL
+// means every class may be affected (mixins, whose adopters are not
+// subclasses of the mixin).
+//
+struct invalidate_caches_info
+{
+   struct _mulle_objc_methodlist   *list;
+   struct _mulle_objc_foundation   *foundation;
+   struct _mulle_objc_infraclass   *target;
+   uint16_t                        familybits;
+};
+
+
+//
+// Return the method families whose standard selector appears in list.
+// Only those families can change when list is added.
+//
+static uint16_t
+   methodlist_standardimpmask( struct _mulle_objc_methodlist *list,
+                               struct _mulle_objc_foundation *foundation)
+{
+   struct _mulle_objc_method   *method;
+   mulle_objc_methodid_t       methodid;
+   uint16_t                    bits;
+   int                         i;
+
+   bits = 0;
+   mulle_objc_methodlist_for( list, method)
+   {
+      methodid = _mulle_objc_method_get_methodid( method);
+      for( i = 1; i < 16; i++)
+      {
+         if( ! foundation->standardimps[ i])
+            continue;
+
+         if( ! foundation->standardselectors[ i])
+            continue;
+
+         if( foundation->standardselectors[ i] == methodid)
+            bits |= (uint16_t) (1 << i);
+      }
+   }
+
+   return( bits);
+}
+
+
 static int  invalidate_caches_callback( struct _mulle_objc_universe *universe,
                                         struct _mulle_objc_class *cls,
                                         enum mulle_objc_walkpointertype_t type,
                                         char *key,
                                         void *parent,
-                                        struct _mulle_objc_methodlist *list)
+                                        void *userinfo)
 {
+   struct invalidate_caches_info   *info;
+   struct _mulle_objc_infraclass   *infra;
+
    MULLE_C_UNUSED( universe);
    MULLE_C_UNUSED( type);
    MULLE_C_UNUSED( key);
@@ -340,7 +398,28 @@ static int  invalidate_caches_callback( struct _mulle_objc_universe *universe,
    if( ! _mulle_objc_class_get_state_bit( cls, MULLE_OBJC_CLASS_CACHE_READY))
       return( mulle_objc_walk_ok);
 
-   (*cls->invalidate_caches)( cls, list);
+   info = userinfo;
+   if( info->familybits)
+   {
+      //
+      // The mask lives on the infraclass, so this is done once, when the
+      // metaclass (the only class carrying its infraclass) is visited.
+      // target == NULL means update every class (mixin).
+      //
+      infra = _mulle_objc_class_get_infraclass( cls);
+      if( infra && ( ! info->target ||
+                     ( infra != info->target &&
+                       mulle_objc_infraclass_is_subclass( infra, info->target))))
+      {
+         // additions can only clear bits, so skip classes that have none set
+         if( _mulle_objc_infraclass_get_standardimpmask( infra) & info->familybits)
+            _mulle_objc_infraclass_update_standardimpmask( infra,
+                                                           info->foundation,
+                                                           info->familybits);
+      }
+   }
+
+   (*cls->invalidate_caches)( cls, info->list);
 
    return( mulle_objc_walk_ok);
 }
@@ -360,9 +439,14 @@ static int  invalidate_caches_callback( struct _mulle_objc_universe *universe,
 void   mulle_objc_class_didadd_methodlist( struct _mulle_objc_class *cls,
                                            struct _mulle_objc_methodlist *list)
 {
-   struct _mulle_objc_universe   *universe;
-   struct _mulle_objc_method     *method;
-   char                          sign;
+   struct _mulle_objc_universe       *universe;
+   struct _mulle_objc_foundation     *foundation;
+   struct _mulle_objc_infraclass     *infra;
+   struct _mulle_objc_method         *method;
+   struct invalidate_caches_info     info;
+   char                              sign;
+   uint16_t                          familybits;
+   uint16_t                          stored;
 
 
    //
@@ -392,9 +476,63 @@ void   mulle_objc_class_didadd_methodlist( struct _mulle_objc_class *cls,
             }
          }
 
+         // default: no mask work in the walk
+         info.list       = list;
+         info.foundation = NULL;
+         info.target     = NULL;
+         info.familybits = 0;
+
+         foundation = _mulle_objc_universe_get_foundation( universe);
+         if( foundation && foundation->standardimps[ 1])
+         {
+            familybits = methodlist_standardimpmask( list, foundation);
+
+            // an instance add can only change instance families and vice versa
+            if( _mulle_objc_class_is_metaclass( cls))
+               familybits &= foundation->standardmetamask;
+            else
+               familybits &= (uint16_t) ~foundation->standardmetamask;
+
+            if( familybits)
+            {
+               if( _mulle_objc_class_is_mixin( cls))
+               {
+                  // mixin adopters are not subclasses, update every class
+                  info.foundation = foundation;
+                  info.familybits = familybits;
+               }
+               else
+               {
+                  if( _mulle_objc_class_is_metaclass( cls))
+                     infra = _mulle_objc_class_get_infraclass( cls);
+                  else
+                     infra = _mulle_objc_class_as_infraclass( cls);
+
+                  //
+                  // Update the class itself. Only a cleared bit can change
+                  // an inherited bit, so only then walk the subclasses.
+                  //
+                  stored = _mulle_objc_infraclass_get_standardimpmask( infra);
+                  if( stored & familybits)
+                  {
+                     _mulle_objc_infraclass_update_standardimpmask( infra,
+                                                                    foundation,
+                                                                    familybits);
+                     if( (stored & familybits) !=
+                         (_mulle_objc_infraclass_get_standardimpmask( infra) & familybits))
+                     {
+                        info.foundation = foundation;
+                        info.target     = infra;
+                        info.familybits = familybits;
+                     }
+                  }
+               }
+            }
+         }
+
          mulle_objc_universe_walk_classes( cls->universe,
                                            (mulle_objc_walkcallback_t) invalidate_caches_callback,
-                                           list);
+                                           &info);
       }
    }
 }
