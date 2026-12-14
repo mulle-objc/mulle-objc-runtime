@@ -46,6 +46,10 @@
 #    Side effects: include_directories() and add_compile_definitions() when
 #    the two options above are on.
 #
+#    This is a no-op unless LINK_PHASE is on. Dependency libraries only come
+#    into existence in the link phase of a parallel multi-phase craft, so
+#    resolving them earlier can only fail.
+#
 # INCLUDES
 #    PreDependencies (OPTIONAL), DependenciesAndLibraries (OPTIONAL)
 #
@@ -54,6 +58,25 @@
 #
 
 ### Dependencies
+
+
+if( DEFINED LINK_PHASE AND NOT LINK_PHASE)
+   #
+   # In a parallel multi-phase craft every participating project runs its
+   # header phase (and then its compile phase) before any of them links. A
+   # dependency library therefore cannot exist yet, and find_library() in the
+   # generated _Dependencies.cmake would abort the configure with
+   # "MULLE__FOO__LIBRARY was not found".
+   #
+   # LINK_PHASE is set by MultiPhase.cmake, which Environment.cmake includes.
+   # When it is not defined at all this is a plain cmake build and the old
+   # behaviour applies.
+   #
+   if( MULLE_TRACE_INCLUDE)
+      message( STATUS "# Include \"${CMAKE_CURRENT_LIST_FILE}\" skipped (no LINK_PHASE)")
+   endif()
+   return()
+endif()
 
 
 if( NOT __DEPENDENCIES__CMAKE__)

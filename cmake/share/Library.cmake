@@ -44,8 +44,9 @@
 #    LIBRARY_IDENTIFIER            snake cased LIBRARY_NAME
 #    LIBRARY_UPCASE_IDENTIFIER     upper cased variant
 #    LIBRARY_DOWNCASE_IDENTIFIER   lower cased variant
-#    LIBRARY_COMPILE_TARGET        target carrying compile options
-#    LIBRARY_LINK_TARGET           target carrying link options
+#    LIBRARY_COMPILE_TARGET        target carrying compile options, empty for
+#                                  a header-only (INTERFACE) library
+#    LIBRARY_LINK_TARGET           target carrying link options, likewise
 #    LIBRARY_STAGE2_TARGET         only when STAGE2_SOURCES exist
 #    INSTALL_LIBRARY_TARGETS       appended, consumed by InstallLibrary
 #    INSTALL_<LIBRARY_UPCASE_IDENTIFIER>_RESOURCES  consumed by InstallLibrary
@@ -381,6 +382,16 @@ if( LIBRARY_SOURCES OR OTHER_LIBRARY_OBJECT_FILES OR OTHER_${LIBRARY_UPCASE_IDEN
    endif()
 else()
    # header only library
+   #
+   # There is no compile or link stage, so clear the targets. Callers use the
+   # emptiness of LIBRARY_COMPILE_TARGET to tell a real library from an
+   # INTERFACE one and skip target_*() personalization, which would fail with
+   # `target "" is not built by this project`. Clearing also stops a value
+   # from a previous library in the same project leaking in.
+   #
+   set( LIBRARY_COMPILE_TARGET)
+   set( LIBRARY_LINK_TARGET)
+
    add_library("${LIBRARY_NAME}" INTERFACE
    )
 endif()

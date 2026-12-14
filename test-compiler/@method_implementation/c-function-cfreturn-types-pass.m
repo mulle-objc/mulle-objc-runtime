@@ -5,8 +5,8 @@
 // C functions with various primitive return types matching ObjC declarations.
 // Tests the hasSameUnqualifiedType arm of the return-type check.
 
-// void return, zero-arg: no _param slot needed
-static void   void_zero_arg(id self, SEL _cmd) {}
+// void return, zero-arg: uniform MetaABI still carries the _param slot
+static void   void_zero_arg(id self, SEL _cmd, void *_param) {}
 
 // int return matching ObjC int declaration
 static int    int_one_arg(id self, SEL _cmd, void *_param) { return 0; }
