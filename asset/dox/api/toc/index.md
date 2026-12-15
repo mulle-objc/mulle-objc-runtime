@@ -175,6 +175,7 @@
   - `void  _mulle_objc_infraclass_and_standardimpmask( struct _mulle_objc_infraclass *infra, uint16_t bits)` — atomic AND with weak-CAS (bytes can only be cleared 1→0, never set).
   - `uint16_t  _mulle_objc_infraclass_compute_standardimpmask( struct _mulle_objc_infraclass *infra, struct _mulle_objc_foundation *foundation)` — compute fresh mask via cacheless (`_nofill`) lookups per family; uses `standardmetamask` to route to the metaclass.
   - `void  _mulle_objc_infraclass_invalidate_standardimpmask( struct _mulle_objc_infraclass *infra, struct _mulle_objc_universe *universe)` — recompute and atomic-AND before cache invalidation; no-op if `standardimps[1]` is not yet registered.
+  - `void  _mulle_objc_infraclass_update_standardimpmask( struct _mulle_objc_infraclass *infra, struct _mulle_objc_foundation *foundation, uint16_t familybits)` — recompute only the families in `familybits` (cacheless `_nofill` lookups) and atomic-AND them into the mask; families outside `familybits` are left untouched.
 - Key functions:
   - `mulle_objc_infraclass_is_mixin(infra)` / `mulle_objc_infraclass_check_mixin(infra)` (v21: renamed from protocolclass versions).
   - `mulle_objc_infraclass_lock_classproperty(infra)` / `unlock` / `trylock` (v21+) — lock the metaclass's classpropertylock for atomic class property access.

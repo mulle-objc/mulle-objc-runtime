@@ -1,6 +1,16 @@
 ### 0.30.1
 
 
+* Add API TOC entry for ``_mulle_objc_infraclass_update_standardimpmask`,` which recomputes only the families in `familybits` and atomic-ANDs them into the mask.
+
+
+
+* adding a method list now invalidates only the affected method families and their subclasses, instead of recomputing the mask for the whole class family, reducing work during method addition
+* opaque struct and union type encodings (`{name=}` and `(name=)`) are now parsed correctly in method signatures instead of being misread as member lists
+
+
+
+
 * runtime now requires mulle-core `[0.11.0, 0.12.0)` and mulle-core-all-load `[0.10.0, 0.11.0)`
 * API TOC documents ``_mulle_objc_loadinfo_propertylist_sorted`` (0x40), which lets the loader skip re-sorting property lists that are already sorted, independently of ``_mulle_objc_loadinfo_unsorted``
 
