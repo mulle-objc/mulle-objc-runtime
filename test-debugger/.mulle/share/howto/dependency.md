@@ -73,7 +73,7 @@ per-sdk headers and libraries. The default `Release` configuration and the
 default SDK `Default` are folded in.
 
 ```
-/home/nat/.mulle/var/cache/sde/mulle-time-9ffd13004743/dependency
+$(mulle-sde dependency-dir)
 ├── bin
 ├── Debug
 ├── etc
