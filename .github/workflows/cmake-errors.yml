@@ -65,20 +65,21 @@ jobs:
       # mulle-core and mulle-core-all-load used to be recursive git submodules
       # under stash/. That recursive-submodule setup was removed, which left the
       # two "build ... from stash/" steps below dangling (their working-directory
-      # no longer existed). Check them out explicitly instead, from the same ref
-      # as this build (github.ref_name, e.g. prerelease / develop / master).
+      # no longer existed). Check them out explicitly instead, from the same
+      # branch as this build. These repos use independent version tags, so for
+      # tags fall back to master (or prerelease for prerelease tags).
       - name: Checkout mulle-core into stash
         uses: actions/checkout@v7
         with:
           repository: mulle-core/mulle-core
-          ref: ${{ github.ref_name }}
+          ref: ${{ (github.event_name == 'pull_request' && github.base_ref) || (github.ref_type == 'branch' && github.ref_name) || (contains(github.ref_name, 'prerelease') && 'prerelease') || 'master' }}
           path: stash/mulle-core
 
       - name: Checkout mulle-core-all-load into stash
         uses: actions/checkout@v7
         with:
           repository: mulle-core/mulle-core-all-load
-          ref: ${{ github.ref_name }}
+          ref: ${{ (github.event_name == 'pull_request' && github.base_ref) || (github.ref_type == 'branch' && github.ref_name) || (contains(github.ref_name, 'prerelease') && 'prerelease') || 'master' }}
           path: stash/mulle-core-all-load
         
       # Set installation directory based on OS
