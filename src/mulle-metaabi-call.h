@@ -114,7 +114,7 @@ _mulle_metaabi_intptr_to_value( void *dst, size_t dst_size, intptr_t value)
    )
 
 #define _mulle_metaabi_call_0( obj, sel) \
-   mulle_objc_object_call( obj, sel, obj)
+   mulle_objc_object_call( obj, sel, (void *[ 5]){ 0 })
 
 #define _mulle_metaabi_call_1_voidptr( obj, sel, ...)                                    \
 do                                                                                       \

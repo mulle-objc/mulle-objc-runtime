@@ -68,7 +68,9 @@ static inline void   queue_entry_set( struct _queue_entry *q,
 // ensure each entry is only executed once
 static inline void   queue_entry_execute( struct _queue_entry *q)
 {
-   mulle_objc_implementation_invoke( q->imp, q->obj, q->uniqueid, q->imp);
+   void   *parameter[ 5];
+
+   mulle_objc_implementation_invoke( q->imp, q->obj, q->uniqueid, parameter);
 }
 
 

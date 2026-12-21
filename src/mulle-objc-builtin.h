@@ -83,27 +83,33 @@
 //
 static inline void   *mulle_objc_object_call_copy( void *self)
 {
+   void   *parameter[ 5];
+
    assert( ! self || mulle_objc_object_conformsto_protocolid( self, MULLE_OBJC_NSCOPYING_PROTOCOLID));
    return( mulle_objc_object_call_inline_partial( self,
                                                   MULLE_OBJC_COPY_METHODID,
-                                                  self));
+                                                  parameter));
 }
 
 
 static inline void   *mulle_objc_object_call_mutablecopy( void *self)
 {
+   void   *parameter[ 5];
+
    assert( ! self || mulle_objc_object_conformsto_protocolid( self, MULLE_OBJC_NSMUTABLECOPYING_PROTOCOLID));
    return( mulle_objc_object_call_inline_partial( self,
                                                   MULLE_OBJC_MUTABLECOPY_METHODID,
-                                                  self));
+                                                  parameter));
 }
 
 
 static inline void   *mulle_objc_object_call_mulle_allocator( void *self)
 {
+   void   *parameter[ 5];
+
    return( mulle_objc_object_call_inline_partial( self,
                                                   MULLE_OBJC_MULLE_ALLOCATOR_METHODID,
-                                                  self));
+                                                  parameter));
 }
 
 
@@ -112,17 +118,21 @@ static inline void   *mulle_objc_object_call_mulle_allocator( void *self)
 //
 static inline void   *mulle_objc_object_call_autorelease( void *self)
 {
+   void   *parameter[ 5];
+
    return( mulle_objc_object_call_inline_partial( self,
                                                   MULLE_OBJC_AUTORELEASE_METHODID,
-                                                  self));
+                                                  parameter));
 }
 
 
 static inline void   mulle_objc_object_call_willchange( void *self)
 {
+   void   *parameter[ 5];
+
    mulle_objc_object_call_inline_partial( self,
                                           MULLE_OBJC_WILLCHANGE_METHODID,
-                                          self);
+                                          parameter);
 }
 
 

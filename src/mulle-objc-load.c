@@ -334,7 +334,13 @@ static struct _mulle_objc_dependency
 
    // because we do a "fake" (non-self) call here, we don't route this through
    // mulle_objc_implementation_invoke, which would crash
-   dependencies =  (*imp)( NULL, MULLE_OBJC_DEPENDENCIES_METHODID, NULL);
+   // pass a proper MetaABI parameter block: the compiler may reuse it for
+   // outgoing arguments of the called method
+   {
+      void   *parameter[ 5];
+
+      dependencies =  (*imp)( NULL, MULLE_OBJC_DEPENDENCIES_METHODID, parameter);
+   }
    if( ! dependencies)
       mulle_objc_universe_fail_generic( universe, "error in mulle_objc_universe %p: %s "
                                                   "returned NULL for +dependencies\n",
@@ -929,7 +935,11 @@ static struct _mulle_objc_dependency
               info->classname,
               info->categoryname);
 
-   dependencies = (*imp)( infra, MULLE_OBJC_DEPENDENCIES_METHODID, infra);
+   {
+      void   *parameter[ 5];
+
+      dependencies = (*imp)( infra, MULLE_OBJC_DEPENDENCIES_METHODID, parameter);
+   }
    if( ! dependencies)
       mulle_objc_universe_fail_generic( universe,
                                                "error in mulle_objc_universe %p: "
@@ -1537,7 +1547,11 @@ static void   call_load( struct _mulle_objc_metaclass *meta,
    // we don't invoke `_mulle_objc_implementation_debug`, because we don't want
    // to trigger +initialize
 
-   (*imp)( infra, sel, infra);
+   {
+      void   *parameter[ 5];
+
+      (*imp)( infra, sel, parameter);
+   }
 }
 
 

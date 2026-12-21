@@ -149,7 +149,11 @@ static inline void   _mulle_objc_object_increment_retaincount( void *obj)
    }
 
    if( rc == MULLE_OBJC_SLOW_RELEASE)
-      mulle_objc_object_call_inline_partial( obj, MULLE_OBJC_RETAIN_METHODID, obj);
+   {
+      void   *parameter[ 5];
+
+      mulle_objc_object_call_inline_partial( obj, MULLE_OBJC_RETAIN_METHODID, parameter);
+   }
 }
 
 
@@ -180,7 +184,11 @@ static inline int   _mulle_objc_object_decrement_retaincount_waszero( void *obj)
    // so it shouldn't with 0
    //
    if( rc == MULLE_OBJC_SLOW_RELEASE)
-      mulle_objc_object_call_inline_partial( obj, MULLE_OBJC_RELEASE_METHODID, obj);
+   {
+      void   *parameter[ 5];
+
+      mulle_objc_object_call_inline_partial( obj, MULLE_OBJC_RELEASE_METHODID, parameter);
+   }
    return( 0);
 }
 
@@ -344,14 +352,18 @@ static inline void   mulle_objc_objects_releaseandzero( void **objects, size_t n
 MULLE_C_NONNULL_FIRST
 static inline void   _mulle_objc_object_call_finalize( void *obj)
 {
-   mulle_objc_object_call_inline_partial( obj, MULLE_OBJC_FINALIZE_METHODID, obj);
+   void   *parameter[ 5];
+
+   mulle_objc_object_call_inline_partial( obj, MULLE_OBJC_FINALIZE_METHODID, parameter);
 }
 
 
 MULLE_C_NONNULL_FIRST
 static inline void   _mulle_objc_object_call_dealloc( void *obj)
 {
-   mulle_objc_object_call_inline_partial( obj, MULLE_OBJC_DEALLOC_METHODID, obj);
+   void   *parameter[ 5];
+
+   mulle_objc_object_call_inline_partial( obj, MULLE_OBJC_DEALLOC_METHODID, parameter);
 }
 
 
@@ -361,7 +373,9 @@ static inline void   _mulle_objc_object_call_release( void *obj)
 #if __OPTIMIZE__
    _mulle_objc_object_release_inline( obj);
 #else
-   mulle_objc_object_call_inline_partial( obj, MULLE_OBJC_RELEASE_METHODID, obj);
+   void   *parameter[ 5];
+
+   mulle_objc_object_call_inline_partial( obj, MULLE_OBJC_RELEASE_METHODID, parameter);
 #endif
 }
 
@@ -372,7 +386,9 @@ static inline void   *_mulle_objc_object_call_retain( void *obj)
 #if __OPTIMIZE__
    _mulle_objc_object_retain_inline( obj);
 #else
-   obj = mulle_objc_object_call_inline_partial( obj, MULLE_OBJC_RETAIN_METHODID, obj);
+   void   *parameter[ 5];
+
+   obj = mulle_objc_object_call_inline_partial( obj, MULLE_OBJC_RETAIN_METHODID, parameter);
 #endif
    return( obj);
 }
@@ -382,8 +398,9 @@ MULLE_C_NONNULL_FIRST
 static inline uintptr_t   _mulle_objc_object_call_retaincount( void *obj)
 {
    void   *rval;
+   void   *parameter[ 5];
 
-   rval = mulle_objc_object_call_inline_partial( obj, MULLE_OBJC_RETAINCOUNT_METHODID, obj);
+   rval = mulle_objc_object_call_inline_partial( obj, MULLE_OBJC_RETAINCOUNT_METHODID, parameter);
    return( (uintptr_t) rval);
 }
 

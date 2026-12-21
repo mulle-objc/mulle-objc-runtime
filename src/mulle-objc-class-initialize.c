@@ -248,10 +248,14 @@ static void
 //                                        NULL,
 //                                        &meta->base); // sic /
 
-   mulle_objc_implementation_invoke( imp,
-                                    (struct _mulle_objc_object *) infra,
-                                    _mulle_objc_method_get_methodid( method),
-                                    (struct _mulle_objc_object *) infra);
+   {
+      void   *parameter[ 5];
+
+      mulle_objc_implementation_invoke( imp,
+                                       (struct _mulle_objc_object *) infra,
+                                       _mulle_objc_method_get_methodid( method),
+                                       parameter);
+   }
 
    if( universe->debug.trace.initialize)
       mulle_objc_universe_trace( universe,
@@ -419,10 +423,14 @@ void   _mulle_objc_infraclass_call_initialize_self( struct _mulle_objc_infraclas
          first = 0;
       }
 
-      mulle_objc_implementation_invoke( _mulle_objc_method_get_implementation( method),
-                                        (struct _mulle_objc_object *) infra,
-                                        MULLE_OBJC_INITIALIZESELF_METHODID,
-                                        (struct _mulle_objc_object *) infra);
+      {
+         void   *parameter[ 5];
+
+         mulle_objc_implementation_invoke( _mulle_objc_method_get_implementation( method),
+                                           (struct _mulle_objc_object *) infra,
+                                           MULLE_OBJC_INITIALIZESELF_METHODID,
+                                           parameter);
+      }
       search = mulle_objc_searcharguments_make_previous( method);
    }
 }
@@ -453,10 +461,14 @@ void   _mulle_objc_infraclass_call_deinitialize_self( struct _mulle_objc_infracl
       if( ! method)
          break;
 
-      mulle_objc_implementation_invoke( _mulle_objc_method_get_implementation( method),
-                                        (struct _mulle_objc_object *) infra,
-                                        MULLE_OBJC_DEINITIALIZESELF_METHODID,
-                                        (struct _mulle_objc_object *) infra);
+      {
+         void   *parameter[ 5 ];
+
+         mulle_objc_implementation_invoke( _mulle_objc_method_get_implementation( method),
+                                           (struct _mulle_objc_object *) infra,
+                                           MULLE_OBJC_DEINITIALIZESELF_METHODID,
+                                           parameter);
+      }
       search = mulle_objc_searcharguments_make_previous( method);
    }
 

@@ -1547,6 +1547,7 @@ static void   _mulle_objc_constantobject_dealloc( struct _mulle_objc_object *obj
 {
    mulle_objc_implementation_t     imp;
    struct _mulle_objc_class        *cls;
+   void                            *parameter[ 5];
 
    cls   = _mulle_objc_object_get_isa( obj);
    imp   = _mulle_objc_class_lookup_implementation_noforward( cls, deallocSel);
@@ -1554,9 +1555,9 @@ static void   _mulle_objc_constantobject_dealloc( struct _mulle_objc_object *obj
       _mulle_objc_object_deconstantify_noatomic( obj);
 
    if( imp)
-      mulle_objc_implementation_invoke( imp, obj, deallocSel, obj);
+      mulle_objc_implementation_invoke( imp, obj, deallocSel, parameter);
    else
-      mulle_objc_object_call( obj, 0x9929eb3d /* @selector( dealloc) */, NULL);
+      mulle_objc_object_call( obj, 0x9929eb3d /* @selector( dealloc) */, parameter);
 }
 
 
@@ -1885,9 +1886,13 @@ static int
             }
 
             // call +dependencies (same convention as in mulle-objc-load.c)
-            dependencies = (*imp)( cls->infraclass,
-                                   MULLE_OBJC_DEPENDENCIES_METHODID,
-                                   cls->infraclass);
+            {
+               void   *parameter[ 5];
+
+               dependencies = (*imp)( cls->infraclass,
+                                      MULLE_OBJC_DEPENDENCIES_METHODID,
+                                      parameter);
+            }
             if( ! dependencies)
             {
                mulle_fprintf( stderr,

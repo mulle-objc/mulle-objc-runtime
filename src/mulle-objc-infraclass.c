@@ -1008,10 +1008,14 @@ static void   _mulle_objc_infraclass_call_unloadmethod( struct _mulle_objc_infra
    }
 
    imp = _mulle_objc_method_get_implementation( method);
-   mulle_objc_implementation_invoke( imp,
-                                     infra,
-                                     _mulle_objc_method_get_methodid( method),
-                                     infra);
+   {
+      void   *parameter[ 5];
+
+      mulle_objc_implementation_invoke( imp,
+                                        infra,
+                                        _mulle_objc_method_get_methodid( method),
+                                        parameter);
+   }
 }
 
 
