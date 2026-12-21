@@ -29,7 +29,6 @@ src/reflect/_mulle-objc-runtime-include-private.h
 #
 set( PUBLIC_HEADERS
 src/generic/include.h
-src/include.h
 src/minimal.h
 src/mulle-metaabi-call.h
 src/mulle-metaabi.h
